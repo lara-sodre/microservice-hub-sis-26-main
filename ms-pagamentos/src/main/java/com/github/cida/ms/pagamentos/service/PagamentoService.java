@@ -9,6 +9,7 @@ import com.github.cida.ms.pagamentos.exceptions.ResourceNotFoundException;
 import com.github.cida.ms.pagamentos.repository.PagamentoRepository;
 import feign.FeignException;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.TransactionScoped;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -105,6 +106,19 @@ public class PagamentoService {
         }
 
         pagamentoRepository.deleteById(id);
+    }
+
+    @Transactional
+    public PagamentoDTO alterarStatusDoPagamento(Long id){
+
+        Pagamento pagamento = pagamentoRepository.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("Pagamento não encontrado. ID: " + id)
+        );
+
+        pagamento.setStatus(Status.CONFIRMACAO_PENDENTE);
+        pagamento = pagamentoRepository.save(pagamento);
+
+        return new PagamentoDTO(pagamento);
     }
 
     private void mapDtoToPagamento(PagamentoDTO pagamentoDTO, Pagamento pagamento) {
